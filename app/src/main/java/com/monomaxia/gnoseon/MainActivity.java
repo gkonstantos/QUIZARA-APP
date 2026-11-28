@@ -4084,8 +4084,6 @@ public class MainActivity extends Activity {
         title.setSingleLine(true);applyAdaptiveText(title,10,14,true);card.addView(title);
         TextView scoreText=text(String.valueOf(score),30,TEXT,true);scoreText.setGravity(Gravity.CENTER);
         card.addView(scoreText,new LinearLayout.LayoutParams(-1,-2));
-        TextView joker=text(isJokerAvailable(team)?"⚡ ΔΙΠΛ.":"ΔΙΠΛ. ✓",10,teamAccent(team),true);
-        joker.setGravity(Gravity.CENTER);card.addView(joker);
         return card;
     }
 
