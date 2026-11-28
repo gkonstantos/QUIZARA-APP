@@ -14,8 +14,8 @@ android {
         applicationId = "com.monomaxia.gnoseon"
         minSdk = 23
         targetSdk = 36
-        versionCode = 56
-        versionName = "0.13.5"
+        versionCode = 57
+        versionName = "0.13.6"
     }
 
     // Reuse the original Preview signing certificate so a new installation

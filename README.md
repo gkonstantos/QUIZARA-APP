@@ -224,6 +224,9 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.6** (version code 57): the "ΔΙΠΛ." label under each team's score in Σπέσιαλ is
+removed; the score cards show only the team name and score.
+
 **0.13.5** (version code 56): classic questions replaced by the finally reviewed workbook
 (`OLES OI KLASIKES KATHGORIES_διορθωμένο.xlsx`): 5,693 questions (Γεωγραφία 868, Ιστορία 906,
 Τέχνη 1,174 with 99 new book questions, Αθλητικά 811, Γενικές 1,029, Επιστήμη 905); the previous
