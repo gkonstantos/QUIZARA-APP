@@ -2240,7 +2240,7 @@ public class MainActivity extends Activity {
 
         TextView turn = pill("Σειρά: " + currentTeamName(), teamAccent(currentTeam), CARD, softOutline(teamAccent(currentTeam)));
         turn.setGravity(Gravity.CENTER);
-        applyAdaptiveText(turn, 10, 12, true);
+        singleLinePill(turn);
         root.addView(turn, centeredWrapMargins(0, 7, 0, 7));
         addQuestionTimer(root);
 
@@ -2686,7 +2686,7 @@ public class MainActivity extends Activity {
 
         TextView turn = pill("●  Σειρά: " + currentTeamName(), teamAccent(currentTeam), CARD, softOutline(teamAccent(currentTeam)));
         turn.setGravity(Gravity.CENTER);
-        applyAdaptiveText(turn, 10, 12, true);
+        singleLinePill(turn);
         root.addView(turn, centeredWrapMargins(0, 7, 0, 8));
 
         addQuestionTimer(root);
@@ -3351,7 +3351,7 @@ public class MainActivity extends Activity {
         root.addView(round, centeredWrapMargins(0, 4, 0, 7));
         TextView turn = pill("Σειρά: " + playingTeam, teamAccent, CARD, teamAccent);
         turn.setGravity(Gravity.CENTER);
-        applyAdaptiveText(turn, 10, 13, true);
+        singleLinePill(turn);
         root.addView(turn, centeredWrapMargins(0, 0, 0, 8));
         addQuestionTimer(root);
 
@@ -4587,6 +4587,13 @@ public class MainActivity extends Activity {
         t.setGravity(Gravity.CENTER);
         t.setBackground(round(soft, soft, 0, 100));
         return t;
+    }
+
+    /** One-line pill that keeps its own width: auto-size text clips in a wrap_content view. */
+    private void singleLinePill(TextView t) {
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setMaxWidth(dp(300));
     }
 
     private TextView pill(String value, int color, int fill, int stroke) {

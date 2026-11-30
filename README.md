@@ -224,6 +224,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.8** (version code 59): the "Σειρά: …" turn label no longer gets clipped on some phones
+(it was auto-sized inside a view that sizes itself to its text). Play Store screenshots added in
+`play-store/screenshots/`.
+
 **0.13.7** (version code 58): Person ID / Country ID no longer show a hint saying Διπλασιασμός
 can still be turned on (it is chosen on the board before the question opens); the Android app store
 question now answers "Play Store".
