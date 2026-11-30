@@ -82,7 +82,7 @@ pre-filled Google Form in the browser and the player submits it there. To be saf
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all user data encrypted in transit? **Yes** (Google Forms uses HTTPS)
 - Do you provide a way for users to request that their data be deleted? **Yes** (by email, as the
-  privacy policy says)
+  privacy policy says). **Delete data URL**: `https://gkonstantos.github.io/QUIZARA-APP/privacy/#delete`
 - Data types:
   - **Personal info → Name**: collected, not shared, **optional**, purpose **App functionality**
     (the optional name or nickname on a suggestion).
