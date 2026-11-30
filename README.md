@@ -224,6 +224,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.7** (version code 58): Person ID / Country ID no longer show a hint saying Διπλασιασμός
+can still be turned on (it is chosen on the board before the question opens); the Android app store
+question now answers "Play Store".
+
 **0.13.6** (version code 57): the "ΔΙΠΛ." label under each team's score in Σπέσιαλ is
 removed; the score cards show only the team name and score.
 

@@ -2355,11 +2355,7 @@ public class MainActivity extends Activity {
 
     private void renderIdSpecial(LinearLayout root, SpecialQuestion q) {
         if (!activeSpecialInteractionStarted) {
-            TextView ready = text("Το πρώτο clue δεν έχει ανοίξει ακόμα. Αν θέλεις Διπλασιασμό, ενεργοποίησέ τον τώρα.", 13, MUTED, false);
-            ready.setGravity(Gravity.CENTER);
-            ready.setPadding(dp(12), dp(12), dp(12), dp(12));
-            ready.setBackground(round(CARD, BORDER, 1, radius()));
-            root.addView(ready, fullMargins(4, 2, 4, 9));
+            // Doubling is chosen on the board before the question opens, so no hint about it here.
             Button start = primaryButton("ΑΝΟΙΞΕ ΠΡΩΤΟ CLUE", specialTypeColor(q.type));
             start.setOnClickListener(v -> {
                 activeSpecialInteractionStarted = true;
