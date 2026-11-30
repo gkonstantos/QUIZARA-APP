@@ -54,7 +54,7 @@ the questions aloud. It works fully offline: no account, no ads, no permissions.
 - Σπέσιαλ result screens show the correct answer and wait for **ΣΥΝΕΧΕΙΑ**, so everyone can read it.
 - ⓘ buttons explain each one-use action (Διπλασιασμός, Ανακάτεμα, Σαμποτάζ) where you use it.
 
-Runs on **Android 6.0 or newer**. The interface and the questions are in Greek.
+Runs on **Android 7.0 or newer**. The interface and the questions are in Greek.
 
 ## Download the app
 
@@ -223,6 +223,9 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 ```
 
 ## Version
+
+**0.13.9** (version code 60): minimum Android raised from 6.0 (API 23) to 7.0 (API 24), which
+Google Play's automatic protection requires.
 
 **0.13.8** (version code 59): the "Σειρά: …" turn label no longer gets clipped on some phones
 (it was auto-sized inside a view that sizes itself to its text). Play Store screenshots added in

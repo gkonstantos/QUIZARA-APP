@@ -12,10 +12,10 @@ android {
         // Play Store app: com.monomaxia.gnoseon. Debug builds add ".preview" (see buildTypes),
         // so the preview APK stays a separate app that keeps updating existing installs.
         applicationId = "com.monomaxia.gnoseon"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
-        versionCode = 59
-        versionName = "0.13.8"
+        versionCode = 60
+        versionName = "0.13.9"
     }
 
     // Reuse the original Preview signing certificate so a new installation
