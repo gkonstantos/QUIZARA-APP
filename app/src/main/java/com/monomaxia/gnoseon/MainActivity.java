@@ -67,6 +67,14 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
 
     private static final String PREFS = "quizara_prefs";
+    // Content descriptions that handleBack() looks for: every on-screen ← button, and the Home footer.
+    private static final String BACK_DESC = "Πίσω";
+    private static final String HOME_SUGGEST_DESC = "Πρότεινε ερώτηση";
+    // Special-question screens: the root (FIXED_TOP_TAG) keeps its top at full size and only the
+    // lower area (SHRINK_AREA_TAG) shrinks, unless it would go below MIN_AREA_SCALE of its size.
+    private static final String FIXED_TOP_TAG = "fixed_top";
+    private static final String SHRINK_AREA_TAG = "shrink_area";
+    private static final float MIN_AREA_SCALE = 0.55f;
     private static final String THEME_LIGHT = "light";
     private static final String THEME_DARK = "dark";
 
@@ -200,6 +208,12 @@ public class MainActivity extends Activity {
     private double suddenClosestValueA = 0d;
     private double suddenClosestValueB = 0d;
     private final Set<String> suddenUsedQuestionIds = new HashSet<>();
+    // ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ: the running question (FastMindQuestions encode()), saved so a resumed game
+    // keeps it. suddenResultA/B hold each team's state: null playing, false locked out, true won.
+    private String fastQuestionData = "";
+    // Bumped whenever the race screen is built or left, so its timers stop.
+    private int fastScreenToken = 0;
+    private static final int FAST_SECONDS = 20;
 
     // Game modes. v0.8 activates Classic while keeping Duel unchanged.
     private enum GameMode { DUEL, CLASSIC, CHEESE }
@@ -244,6 +258,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Android 13+ sends the phone's Back here (manifest: enableOnBackInvokedCallback);
+        // older versions call onBackPressed(). Both go to handleBack().
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         try {
             prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
             loadPreferences();
@@ -254,6 +274,35 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             showFatal(t);
         }
+    }
+
+    // Only Android 12 and older call this; 13+ uses the OnBackInvokedDispatcher callback registered
+    // in onCreate, which also receives back gestures. AndroidX is not used in this app.
+    @Override
+    @SuppressWarnings("deprecation")
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    public void onBackPressed() {
+        handleBack();
+    }
+
+    /**
+     * Phone Back does what the screen's own ← button does. On Home it leaves the app (the game is
+     * saved). Mid-game screens without ← (answer results, transitions) ignore it, so a stray press
+     * cannot skip anything; outside a game they go Home.
+     */
+    private void handleBack() {
+        View decor = getWindow().getDecorView();
+        ArrayList<View> found = new ArrayList<>();
+        decor.findViewsWithText(found, BACK_DESC, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        for (View v : found) {
+            if (v.isShown() && v.isEnabled() && v.hasOnClickListeners()) { v.performClick(); return; }
+        }
+        found.clear();
+        decor.findViewsWithText(found, HOME_SUGGEST_DESC, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        for (View v : found) {
+            if (v.isShown()) { moveTaskToBack(true); return; }
+        }
+        if (!gameActive) showHome();
     }
 
     @Override
@@ -916,7 +965,7 @@ public class MainActivity extends Activity {
         Button info = button("ⓘ  Πληροφορίες", BG, TEXT);
         info.setOnClickListener(v -> showInstructions());
         Button suggest = button("＋  Πρότεινε", BG, TEXT);
-        suggest.setContentDescription("Πρότεινε ερώτηση");
+        suggest.setContentDescription(HOME_SUGGEST_DESC);
         suggest.setOnClickListener(v -> showSuggestQuestion());
         footer.addView(settings, new LinearLayout.LayoutParams(0, dp(48), 1));
         footer.addView(info, new LinearLayout.LayoutParams(0, dp(48), 1));
@@ -2263,13 +2312,23 @@ public class MainActivity extends Activity {
             root.addView(doubled, centeredWrapMargins(0,0,0,8));
         }
 
-        if ("top5".equals(q.type)) renderTop5Special(root, q);
-        else if ("find3".equals(q.type)) renderFind3Special(root, q);
-        else if ("person_id".equals(q.type) || "country_id".equals(q.type)) renderIdSpecial(root, q);
-        else if ("rank".equals(q.type)) renderRankSpecial(root, q);
-        else if ("connection".equals(q.type)) renderConnectionSpecial(root, q);
-        else renderMultipleSpecial(root, q);
+        // Scores, turn and question above stay at full size. When the host opens the answers or
+        // more clues and the screen runs out of room, only this lower part shrinks to fit.
+        LinearLayout area = new LinearLayout(this);
+        area.setOrientation(LinearLayout.VERTICAL);
+        if ("top5".equals(q.type)) renderTop5Special(area, q);
+        else if ("find3".equals(q.type)) renderFind3Special(area, q);
+        else if ("person_id".equals(q.type) || "country_id".equals(q.type)) renderIdSpecial(area, q);
+        else if ("rank".equals(q.type)) renderRankSpecial(area, q);
+        else if ("connection".equals(q.type)) renderConnectionSpecial(area, q);
+        else renderMultipleSpecial(area, q);
 
+        ShrinkToFitLayout shrink = new ShrinkToFitLayout();
+        shrink.setTag(SHRINK_AREA_TAG);
+        shrink.setClipChildren(false);
+        shrink.addView(area, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        root.addView(shrink, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.setTag(FIXED_TOP_TAG);
         setStaticScreen(root);
     }
 
@@ -2309,7 +2368,9 @@ public class MainActivity extends Activity {
         host.setGravity(Gravity.CENTER);
         root.addView(host, fullMargins(4, 2, 4, 5));
         root.addView(specialHostKey(q, "ΔΕΣ ΤΙΣ 5 ΑΠΑΝΤΗΣΕΙΣ"), fullMargins(4, 0, 4, 10));
-
+        TextView help = text("Επιτρέπεται 1 λάθος", 13, MUTED, false);
+        help.setGravity(Gravity.CENTER);
+        root.addView(help, fullMargins(4, 0, 4, 10));
 
         int fivePoints = activeSpecialJokerSelected ? 6 : 3;
         int fourPoints = activeSpecialJokerSelected ? 4 : 2;
@@ -2388,11 +2449,12 @@ public class MainActivity extends Activity {
                 openSpecialQuestion(q);
             });
             root.addView(next, fullMargins(4, 0, 4, 7));
-        } else {
-            Button fail = button("✕  ΔΕΝ ΤΟ ΒΡΗΚΕ", RED_SOFT, RED);
-            fail.setOnClickListener(v -> resolveSpecialQuestion(q, 0, false));
-            root.addView(fail, fullMargins(4, 0, 4, 7));
         }
+        // Available from the first clue: a team that answers early and gets it wrong loses now,
+        // without opening the remaining clues.
+        Button fail = button("✕  ΔΕΝ ΤΟ ΒΡΗΚΕ", RED_SOFT, RED);
+        fail.setOnClickListener(v -> resolveSpecialQuestion(q, 0, false));
+        root.addView(fail, fullMargins(4, 0, 4, 7));
     }
 
     private View specialHostKey(SpecialQuestion q, String closedLabel) {
@@ -3142,7 +3204,7 @@ public class MainActivity extends Activity {
         setStaticScreen(root);
     }
 
-    private static final String[] SUDDEN_MODES = new String[]{"tf", "multiple", "over_under", "ab", "closest"};
+    private static final String[] SUDDEN_MODES = new String[]{"tf", "multiple", "over_under", "ab", "closest", "fast"};
 
     private void showSuddenDeathIntro() {
         applyTheme(prefs.getString("theme", THEME_LIGHT));
@@ -3199,6 +3261,7 @@ public class MainActivity extends Activity {
         suddenClosestValueA = 0d;
         suddenClosestValueB = 0d;
         suddenQuestionRevealed = false;
+        fastQuestionData = "";
         clearQuestionTimerState();
         saveGameState();
 
@@ -3261,6 +3324,11 @@ public class MainActivity extends Activity {
         Button modeInfoButton = infoButton(suddenModeLabel(mode), suddenModeInfo(mode), accent);
         pickedTitleRow.addView(modeInfoButton, new LinearLayout.LayoutParams(dp(40), dp(40)));
         root.addView(pickedTitleRow, fullMargins(22, 0, 22, 8));
+        if ("fast".equals(mode)) {
+            TextView place = text("Βάλτε το κινητό στο τραπέζι, ανάμεσα στις δύο ομάδες.", 15, MUTED, true);
+            place.setGravity(Gravity.CENTER);
+            root.addView(place, fullMargins(22, 4, 22, 4));
+        }
         Button next=primaryButton("ΣΥΝΕΧΕΙΑ  →",modeAccent(gameMode));
         next.setOnClickListener(v->startCurrentSuddenRound());
         root.addView(next,fullMargins(8,18,8,22));
@@ -3269,6 +3337,7 @@ public class MainActivity extends Activity {
 
     private void startCurrentSuddenRound() {
         if ("closest".equals(suddenMode)) showClosestSudden();
+        else if ("fast".equals(suddenMode)) showFastSudden();
         else showSuddenQuestion();
     }
 
@@ -3277,6 +3346,7 @@ public class MainActivity extends Activity {
         if ("multiple".equals(mode)) return "ΠΟΛΛΑΠΛΗΣ ΕΠΙΛΟΓΗΣ";
         if ("over_under".equals(mode)) return "OVER / UNDER";
         if ("ab".equals(mode)) return "ΔΙΑΛΕΞΕ ΤΟ ΣΩΣΤΟ";
+        if ("fast".equals(mode)) return "ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ";
         return "ΠΙΟ ΚΟΝΤΑ ΚΕΡΔΙΖΕΙ";
     }
 
@@ -3287,6 +3357,7 @@ public class MainActivity extends Activity {
         if ("multiple".equals(mode)) return icon + "ΠΟΛΛΑΠΛΗΣ\nΕΠΙΛΟΓΗΣ";
         if ("over_under".equals(mode)) return icon + "OVER\nUNDER";
         if ("ab".equals(mode)) return icon + "ΔΙΑΛΕΞΕ\nΤΟ ΣΩΣΤΟ";
+        if ("fast".equals(mode)) return icon + "ΤΑΧΥΤΕΡΟ\nΜΥΑΛΟ";
         return icon + "ΠΙΟ ΚΟΝΤΑ\nΚΕΡΔΙΖΕΙ";
     }
 
@@ -3299,6 +3370,7 @@ public class MainActivity extends Activity {
         if ("multiple".equals(mode)) return PURPLE;
         if ("over_under".equals(mode)) return BLUE;
         if ("ab".equals(mode)) return ORANGE;
+        if ("fast".equals(mode)) return YELLOW;
         return RED;
     }
 
@@ -3307,6 +3379,7 @@ public class MainActivity extends Activity {
         if ("multiple".equals(mode)) return PURPLE_SOFT;
         if ("over_under".equals(mode)) return BLUE_SOFT;
         if ("ab".equals(mode)) return ORANGE_SOFT;
+        if ("fast".equals(mode)) return YELLOW_SOFT;
         return RED_SOFT;
     }
 
@@ -3328,6 +3401,7 @@ public class MainActivity extends Activity {
     private void showSuddenQuestion() {
         if (suddenMode == null || suddenMode.isEmpty()) { showSuddenRoulette(); return; }
         if ("closest".equals(suddenMode)) { showClosestSudden(); return; }
+        if ("fast".equals(suddenMode)) { showFastSudden(); return; }
         SuddenQuestion q = findSuddenQuestion(activeSuddenQuestionId);
         if (q == null || !suddenMode.equals(q.type)) {
             q = pickSuddenQuestion(suddenMode);
@@ -3434,19 +3508,7 @@ public class MainActivity extends Activity {
     }
 
     private void advanceSuddenWithoutWinner() {
-        suddenRound++;
-        suddenMode = "";
-        activeSuddenQuestionId = "";
-        suddenClosestResolved = false;
-        suddenClosestInputA = "";
-        suddenClosestInputB = "";
-        suddenClosestValueA = 0d;
-        suddenClosestValueB = 0d;
-        suddenResultA = null;
-        suddenResultB = null;
-        suddenQuestionRevealed = false;
-        clearQuestionTimerState();
-        saveGameState();
+        resetSuddenForNextRound();
 
         LinearLayout root = baseColumn();
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -3464,6 +3526,286 @@ public class MainActivity extends Activity {
         Button next=primaryButton("ΣΥΝΕΧΕΙΑ  →",modeAccent(gameMode));
         next.setOnClickListener(v->showSuddenRoulette());
         root.addView(next,fullMargins(8,20,8,24));
+        setStaticScreen(root);
+    }
+
+    /** A Sudden Death round ended without a winner: the next round starts at the roulette. */
+    private void resetSuddenForNextRound() {
+        suddenRound++;
+        suddenMode = "";
+        activeSuddenQuestionId = "";
+        suddenClosestResolved = false;
+        suddenClosestInputA = "";
+        suddenClosestInputB = "";
+        suddenClosestValueA = 0d;
+        suddenClosestValueB = 0d;
+        suddenResultA = null;
+        suddenResultB = null;
+        suddenQuestionRevealed = false;
+        fastQuestionData = "";
+        clearQuestionTimerState();
+        saveGameState();
+    }
+
+    /** One team's half of the ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ screen. */
+    private static final class FastHalf {
+        int team;
+        TextView prompt;
+        TextView status;
+        final List<Button> buttons = new ArrayList<>();
+    }
+
+    /** The running state of one ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ screen. */
+    private static final class FastRace {
+        int countdown = 3;
+        int remaining = FAST_SECONDS;
+        boolean started;
+        boolean resolved;
+    }
+
+    /**
+     * ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ: the phone lies flat between the two teams. Each team has half of the screen
+     * (the far team's half upside down) with the same question and the four options in its own
+     * order. After 3-2-1 the first correct tap wins. A wrong tap locks that team out of the
+     * question; if both are wrong or the time runs out, the round goes back to the roulette.
+     */
+    private void showFastSudden() {
+        if (!"fast".equals(suddenMode)) { showSuddenRoulette(); return; }
+        FastMindQuestions.Question decoded = FastMindQuestions.Question.decode(fastQuestionData);
+        if (decoded == null) {
+            decoded = FastMindQuestions.generate(new Random());
+            fastQuestionData = decoded.encode();
+            suddenResultA = null;
+            suddenResultB = null;
+        }
+        clearQuestionTimerState();
+        saveGameState();
+        final FastMindQuestions.Question q = decoded;
+        final int token = ++fastScreenToken;
+        final FastRace race = new FastRace();
+        final int accent = suddenModeColor("fast");
+
+        LinearLayout root = baseColumn();
+        root.setPadding(dp(8), dp(2), dp(8), dp(2));
+        root.setTag("winner_full_height");
+
+        FastHalf far = buildFastHalf(1, q, accent);
+        FastHalf near = buildFastHalf(0, q, accent);
+        FastHalf[] halves = {near, far};
+
+        ShrinkToFitLayout farArea = fastHalfArea(far);
+        farArea.setRotation(180f);
+        root.addView(farArea, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout middle = new LinearLayout(this);
+        middle.setGravity(Gravity.CENTER_VERTICAL);
+        View back = backArrowButton(true);
+        back.setOnClickListener(v -> confirmExitGame());
+        middle.addView(back, new LinearLayout.LayoutParams(dp(58), dp(44)));
+        TextView timer = text("", 24, accent, true);
+        timer.setGravity(Gravity.CENTER);
+        timer.setBackground(round(suddenModeSoft("fast"), accent, 2, 100));
+        LinearLayout.LayoutParams timerParams = new LinearLayout.LayoutParams(0, dp(52), 1);
+        timerParams.setMargins(dp(40), 0, dp(40), 0);
+        middle.addView(timer, timerParams);
+        middle.addView(new View(this), new LinearLayout.LayoutParams(dp(58), dp(44)));
+        root.addView(middle, fullMargins(0, 4, 0, 4));
+
+        ShrinkToFitLayout nearArea = fastHalfArea(near);
+        root.addView(nearArea, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        for (FastHalf h : halves) {
+            for (Button b : h.buttons) {
+                final FastHalf half = h;
+                final int option = (Integer) b.getTag();
+                b.setOnClickListener(v -> fastTap(q, race, token, halves, half, (Button) v, option));
+                // React on touch down, not on release, so the first finger to land wins.
+                b.setOnTouchListener((v, event) -> {
+                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) v.performClick();
+                    return true;
+                });
+            }
+        }
+
+        Runnable tick = new Runnable() {
+            @Override public void run() {
+                if (token != fastScreenToken || race.resolved || !timer.isAttachedToWindow()) return;
+                // Paused while a dialog is open or the app is in the background.
+                if (!hasWindowFocus()) { handler.postDelayed(this, 250); return; }
+                if (race.countdown > 0) {
+                    timer.setText(String.valueOf(race.countdown));
+                    race.countdown--;
+                    handler.postDelayed(this, 800);
+                    return;
+                }
+                if (!race.started) {
+                    race.started = true;
+                    for (FastHalf h : halves) {
+                        h.prompt.setAlpha(1f);
+                        for (Button b : h.buttons) b.setAlpha(1f);
+                        if (fastResult(h.team) != null) lockFastHalf(h);
+                    }
+                }
+                timer.setText(String.valueOf(race.remaining));
+                timer.setTextColor(race.remaining <= 5 ? RED : accent);
+                if (race.remaining <= 0) {
+                    race.resolved = true;
+                    if (suddenResultA == null) suddenResultA = false;
+                    if (suddenResultB == null) suddenResultB = false;
+                    saveGameState();
+                    playFeedback(false);
+                    showFastResult(q, -1, true);
+                    return;
+                }
+                race.remaining--;
+                handler.postDelayed(this, 1000);
+            }
+        };
+        setStaticScreen(root);
+        // View.post waits until the screen is attached, so the first tick is not lost.
+        timer.post(tick);
+    }
+
+    private Boolean fastResult(int team) {
+        return team == 0 ? suddenResultA : suddenResultB;
+    }
+
+    private ShrinkToFitLayout fastHalfArea(FastHalf h) {
+        ShrinkToFitLayout area = new ShrinkToFitLayout();
+        area.centerContent = true;
+        area.setClipChildren(false);
+        LinearLayout box = (LinearLayout) h.prompt.getParent();
+        area.addView(box, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        return area;
+    }
+
+    private FastHalf buildFastHalf(int team, FastMindQuestions.Question q, int accent) {
+        FastHalf h = new FastHalf();
+        h.team = team;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        TextView name = pill(team == 0 ? teamA : teamB, teamAccent(team), CARD, teamAccent(team));
+        name.setGravity(Gravity.CENTER);
+        singleLinePill(name);
+        box.addView(name, centeredWrapMargins(0, 0, 0, 8));
+
+        // Hidden (but taking its place) until the 3-2-1 ends, so both teams see it at once.
+        h.prompt = text(q.prompt, 21, TEXT, true);
+        h.prompt.setGravity(Gravity.CENTER);
+        h.prompt.setLineSpacing(dp(3), 1f);
+        h.prompt.setPadding(dp(12), dp(12), dp(12), dp(12));
+        h.prompt.setBackground(round(CARD, softOutline(accent), 1, radius()));
+        h.prompt.setAlpha(0f);
+        box.addView(h.prompt, fullMargins(2, 0, 2, 8));
+
+        h.status = text("✕  ΛΑΘΟΣ · ΕΚΤΟΣ ΓΙΑ ΑΥΤΗ ΤΗΝ ΕΡΩΤΗΣΗ", 13, RED, true);
+        h.status.setGravity(Gravity.CENTER);
+        h.status.setVisibility(View.GONE);
+        box.addView(h.status, fullMargins(2, 0, 2, 6));
+
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < q.options.length; i++) order.add(i);
+        Collections.shuffle(order);
+        for (int row = 0; row < 2; row++) {
+            LinearLayout line = new LinearLayout(this);
+            for (int col = 0; col < 2; col++) {
+                int option = order.get(row * 2 + col);
+                Button b = button(q.options[option], CARD, TEXT);
+                b.setTextSize(22);
+                b.setBackground(round(CARD, accent, 2, radius()));
+                applyAdaptiveText(b, 12, 22, true);
+                b.setTag(option);
+                b.setAlpha(0f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(78), 1);
+                lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                line.addView(b, lp);
+                h.buttons.add(b);
+            }
+            box.addView(line, fullMargins(0, 0, 0, 0));
+        }
+        return h;
+    }
+
+    private void lockFastHalf(FastHalf h) {
+        h.status.setVisibility(View.VISIBLE);
+        for (Button b : h.buttons) {
+            b.setEnabled(false);
+            b.setAlpha(0.4f);
+        }
+    }
+
+    private void fastTap(FastMindQuestions.Question q, FastRace race, int token, FastHalf[] halves, FastHalf half, Button button, int option) {
+        if (token != fastScreenToken || !race.started || race.resolved || fastResult(half.team) != null) return;
+        FastHalf other = halves[1 - half.team];
+        if (option == q.correctIndex) {
+            race.resolved = true;
+            if (half.team == 0) { suddenResultA = true; suddenResultB = false; }
+            else { suddenResultA = false; suddenResultB = true; }
+            saveGameState();
+            playFeedback(true);
+            button.setBackground(round(GREEN, GREEN, 0, radius()));
+            button.setTextColor(Color.WHITE);
+            for (Button b : other.buttons) { b.setEnabled(false); b.setAlpha(0.4f); }
+            for (Button b : half.buttons) b.setEnabled(false);
+            handler.postDelayed(() -> { if (token == fastScreenToken) showFastResult(q, half.team, false); }, 900);
+            return;
+        }
+        if (half.team == 0) suddenResultA = false; else suddenResultB = false;
+        saveGameState();
+        playFeedback(false);
+        lockFastHalf(half);
+        button.setBackground(round(RED_SOFT, RED, 2, radius()));
+        button.setTextColor(RED);
+        button.setAlpha(1f);
+        if (fastResult(other.team) != null) {
+            // Both teams are out: nobody wins this round.
+            race.resolved = true;
+            handler.postDelayed(() -> { if (token == fastScreenToken) showFastResult(q, -1, false); }, 900);
+        }
+    }
+
+    /** After a ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ round: who won (or nobody), and the right answer for everyone. */
+    private void showFastResult(FastMindQuestions.Question q, int winner, boolean timeUp) {
+        fastScreenToken++;
+        LinearLayout root = baseColumn();
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.addView(gameTopBar(false));
+        boolean won = winner >= 0;
+        int accent = won ? teamAccent(winner) : PURPLE;
+        TextView icon = text(won ? "✓" : "=", 56, accent, true);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(round(won ? GREEN_SOFT : PURPLE_SOFT, accent, 2, 100));
+        root.addView(icon, centeredSize(dp(108), dp(108), 0, 28, 0, 12));
+        TextView title = text(won ? (winner == 0 ? teamA : teamB) : (timeUp ? "ΤΕΛΟΣ ΧΡΟΝΟΥ" : "ΚΑΝΕΙΣ ΔΕΝ ΤΟ ΒΡΗΚΕ"), 26, won ? accent : TEXT, true);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title, fullMargins(8, 0, 8, 2));
+        TextView sub = text(won ? "Πρώτη σωστή απάντηση!" : "Πάλι στη ρουλέτα.", 17, won ? TEXT : PURPLE, true);
+        sub.setGravity(Gravity.CENTER);
+        root.addView(sub, fullMargins(8, 0, 8, 16));
+
+        TextView prompt = text(q.prompt, 15, MUTED, true);
+        prompt.setGravity(Gravity.CENTER);
+        root.addView(prompt, fullMargins(12, 0, 12, 6));
+        TextView answer = text("Σωστή απάντηση: " + q.correctAnswer(), 18, TEXT, true);
+        answer.setGravity(Gravity.CENTER);
+        root.addView(answer, fullMargins(8, 0, 8, 4));
+        if (!q.explanation.isEmpty()) {
+            TextView ex = text(q.explanation, 13, MUTED, false);
+            ex.setGravity(Gravity.CENTER);
+            root.addView(ex, fullMargins(12, 0, 12, 0));
+        }
+
+        Button next = primaryButton("ΣΥΝΕΧΕΙΑ  →", modeAccent(gameMode));
+        next.setOnClickListener(v -> {
+            if (won) {
+                showWinner(winner, true, false);
+            } else {
+                resetSuddenForNextRound();
+                showSuddenRoulette();
+            }
+        });
+        root.addView(next, fullMargins(8, 22, 8, 24));
         setStaticScreen(root);
     }
 
@@ -3683,10 +4025,27 @@ public class MainActivity extends Activity {
                 canvas.save();
                 canvas.rotate(angle + 90f, tx, ty);
                 textPaint.setColor(suddenModeColor(mode));
-                textPaint.setTextSize(dp(("multiple".equals(mode) || "ab".equals(mode) || "closest".equals(mode)) ? 8 : 10));
+                textPaint.setTextSize(dp(("multiple".equals(mode) || "ab".equals(mode) || "closest".equals(mode) || "fast".equals(mode)) ? 8 : 10));
+                // Stack the lines by their real heights: the icon is drawn ~1.65x the text size,
+                // so a fixed line step let it overlap the first word.
                 String[] lines = suddenModeWheelLabel(mode).split("\n");
+                float ts = textPaint.getTextSize();
+                float ascent = textPaint.ascent();
+                float descent = textPaint.descent();
+                float iconH = ts * 1.65f;
+                float textH = descent - ascent;
+                float gap = ts * 0.25f;
+                float total = 0f;
                 for (int line = 0; line < lines.length; line++) {
-                    QuizaraIcons.drawText(canvas, lines[line], tx, ty + (line - (lines.length - 1) / 2f) * dp(12), textPaint);
+                    boolean icon = lines[line].length() == 1 && QuizaraIcons.isIcon(lines[line].charAt(0));
+                    total += (icon ? iconH + gap : textH);
+                }
+                float top = ty - total / 2f;
+                for (int line = 0; line < lines.length; line++) {
+                    boolean icon = lines[line].length() == 1 && QuizaraIcons.isIcon(lines[line].charAt(0));
+                    // drawText puts a lone icon's top at (y + ascent) and a text baseline at y.
+                    QuizaraIcons.drawText(canvas, lines[line], tx, top - ascent, textPaint);
+                    top += icon ? iconH + gap : textH;
                 }
                 canvas.restore();
             }
@@ -4546,6 +4905,7 @@ public class MainActivity extends Activity {
         back.setBackground(round(CARD, BORDER, 1, 14));
         back.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         back.setSoundEffectsEnabled(false);
+        back.setContentDescription(BACK_DESC);
         attachPressAnimation(back);
         return back;
     }
@@ -4697,7 +5057,7 @@ public class MainActivity extends Activity {
     }
 
     private String specialInfo(String type) {
-        if ("top5".equals(type)) return "Ο εκφωνητής αποκαλύπτει τη λίστα των 5 σωστών απαντήσεων. 5/5 δίνει 3 πόντους, 4/5 και σταμάτησε δίνει 2 πόντους, αποτυχία 0.";
+        if ("top5".equals(type)) return "Ο εκφωνητής αποκαλύπτει τη λίστα των 5 σωστών απαντήσεων. Επιτρέπεται 1 λάθος· με το 2ο λάθος η ομάδα χάνει. 5/5 δίνει 3 πόντους, 4/5 και σταμάτησε δίνει 2 πόντους, αποτυχία 0.";
         if ("find3".equals(type)) return "Η ομάδα πρέπει να βρει οποιεσδήποτε 3 αποδεκτές απαντήσεις. Επιτυχία: 2 πόντοι.";
         if ("person_id".equals(type)) return "Αναγνώρισε το πρόσωπο από τα clues. Με το 1ο clue αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
         if ("country_id".equals(type)) return "Αναγνώρισε τη χώρα από τα clues. Με το 1ο clue αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
@@ -4710,6 +5070,7 @@ public class MainActivity extends Activity {
         if ("multiple".equals(mode)) return "Κάθε ομάδα παίρνει διαφορετική ερώτηση πολλαπλής επιλογής. Αν μόνο μία απαντήσει σωστά, κερδίζει.";
         if ("over_under".equals(mode)) return "Κάθε ομάδα κρίνει αν η σωστή αριθμητική τιμή είναι πάνω ή κάτω από το όριο που εμφανίζεται.";
         if ("ab".equals(mode)) return "Κάθε ομάδα επιλέγει ανάμεσα σε δύο πιθανές απαντήσεις. Αν μόνο μία είναι σωστή, κερδίζει.";
+        if ("fast".equals(mode)) return "Το κινητό μπαίνει στο τραπέζι ανάμεσα στις δύο ομάδες και κάθε ομάδα βλέπει την ίδια ερώτηση από τη μεριά της, με 4 επιλογές: λέξεις και γράμματα, πράξεις, λογική και μοτίβα, χρόνος και μετρήσεις. Μετά το 3-2-1, κερδίζει η ομάδα που θα πατήσει πρώτη τη σωστή απάντηση. Με λάθος πάτημα η ομάδα βγαίνει εκτός για αυτή την ερώτηση. Αν κάνουν λάθος και οι δύο ή τελειώσει ο χρόνος (" + FAST_SECONDS + " δευτερόλεπτα), πάμε πάλι στη ρουλέτα.";
         return "Κοινή αριθμητική ερώτηση. Και οι δύο δίνουν εκτίμηση και κερδίζει όποιος βρεθεί πιο κοντά στη σωστή τιμή.";
     }
 
@@ -4842,6 +5203,19 @@ public class MainActivity extends Activity {
                     ? MeasureSpec.makeMeasureSpec(availableHeight, MeasureSpec.EXACTLY)
                     : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
             child.measure(childWidthSpec, childHeightSpec);
+            if (FIXED_TOP_TAG.equals(child.getTag()) && child.getMeasuredHeight() > availableHeight) {
+                // Too tall: keep the top at full size and give the lower area the rest of the
+                // screen, where it shrinks itself. If it would have to shrink a lot (very small
+                // phones), scale the whole screen as before instead.
+                View area = child.findViewWithTag(SHRINK_AREA_TAG);
+                if (area != null) {
+                    int areaNatural = area.getMeasuredHeight();
+                    int room = availableHeight - (child.getMeasuredHeight() - areaNatural);
+                    if (room >= areaNatural * MIN_AREA_SCALE) {
+                        child.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(availableHeight, MeasureSpec.EXACTLY));
+                    }
+                }
+            }
         }
 
         @Override
@@ -4856,6 +5230,46 @@ public class MainActivity extends Activity {
 
             int availableHeight = Math.max(1, getHeight() - getPaddingTop() - getPaddingBottom());
             float scale = childHeight <= availableHeight ? 1f : (availableHeight / (float) childHeight);
+            child.setPivotX(childWidth / 2f);
+            child.setPivotY(0f);
+            child.setScaleX(scale);
+            child.setScaleY(scale);
+        }
+    }
+
+    // The lower part of a screen whose top part stays fixed (tagged SHRINK_AREA_TAG). It takes
+    // the room it is given; if its content is taller, the content is scaled down from its top edge.
+    private class ShrinkToFitLayout extends FrameLayout {
+        // When the content fits, centre it vertically instead of placing it at the top.
+        boolean centerContent = false;
+
+        ShrinkToFitLayout() { super(MainActivity.this); }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int width = MeasureSpec.getSize(widthMeasureSpec);
+            int natural = 0;
+            if (getChildCount() > 0) {
+                View child = getChildAt(0);
+                child.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                natural = child.getMeasuredHeight();
+            }
+            int mode = MeasureSpec.getMode(heightMeasureSpec);
+            int size = MeasureSpec.getSize(heightMeasureSpec);
+            int height = mode == MeasureSpec.EXACTLY ? size : (mode == MeasureSpec.AT_MOST ? Math.min(natural, size) : natural);
+            setMeasuredDimension(width, height);
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            if (getChildCount() == 0) return;
+            View child = getChildAt(0);
+            int childWidth = child.getMeasuredWidth();
+            int childHeight = child.getMeasuredHeight();
+            int room = getHeight();
+            int top = centerContent && childHeight < room ? (room - childHeight) / 2 : 0;
+            child.layout(0, top, childWidth, top + childHeight);
+            float scale = childHeight <= room || childHeight == 0 ? 1f : (room / (float) childHeight);
             child.setPivotX(childWidth / 2f);
             child.setPivotY(0f);
             child.setScaleX(scale);
@@ -5314,6 +5728,7 @@ public class MainActivity extends Activity {
             e.putInt("game_sudden_result_b", nullableBooleanToInt(suddenResultB));
             e.putBoolean("game_sudden_revealed", suddenQuestionRevealed);
             e.putString("game_sudden_mode", suddenMode == null ? "" : suddenMode);
+            e.putString("game_sudden_fast", fastQuestionData == null ? "" : fastQuestionData);
             e.putString("game_sudden_active_question", activeSuddenQuestionId == null ? "" : activeSuddenQuestionId);
             e.putString("game_sudden_closest_a", suddenClosestInputA == null ? "" : suddenClosestInputA);
             e.putString("game_sudden_closest_b", suddenClosestInputB == null ? "" : suddenClosestInputB);
@@ -5431,6 +5846,7 @@ public class MainActivity extends Activity {
             suddenResultB = intToNullableBoolean(prefs.getInt("game_sudden_result_b", -1));
             suddenQuestionRevealed = prefs.getBoolean("game_sudden_revealed", false);
             suddenMode = prefs.getString("game_sudden_mode", "");
+            fastQuestionData = prefs.getString("game_sudden_fast", "");
             activeSuddenQuestionId = prefs.getString("game_sudden_active_question", "");
             suddenClosestInputA = prefs.getString("game_sudden_closest_a", "");
             suddenClosestInputB = prefs.getString("game_sudden_closest_b", "");

@@ -14,8 +14,8 @@ android {
         applicationId = "com.monomaxia.gnoseon"
         minSdk = 24
         targetSdk = 36
-        versionCode = 60
-        versionName = "0.13.9"
+        versionCode = 61
+        versionName = "0.13.10"
     }
 
     // Reuse the original Preview signing certificate so a new installation
@@ -52,7 +52,12 @@ android {
             signingConfigs.findByName("preview")?.let { signingConfig = it }
         }
         getByName("release") {
-            isMinifyEnabled = false
+            // R8 shrinks and optimizes the code; mapping.txt (build/outputs/mapping/release/) goes to
+            // Play Console with each upload so crash reports stay readable. The app uses no
+            // reflection or resource lookups by name, so no keep rules are needed.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }

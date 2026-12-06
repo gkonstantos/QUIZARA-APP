@@ -20,10 +20,10 @@ public final class QuizaraIcons {
 
     // Same order as LABELS: index i is drawn by case i in draw().
     private static final String[] IDS = {"top5", "find3", "person_id", "country_id", "rank", "connection",
-            "tf", "multiple", "over_under", "ab", "closest"};
+            "tf", "multiple", "over_under", "ab", "closest", "fast"};
     private static final String[] LABELS = {"TOP 5", "ΒΡΕΣ 3", "PERSON ID", "COUNTRY ID", "ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ",
             "ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ", "ΣΩΣΤΟ / ΛΑΘΟΣ", "ΠΟΛΛΑΠΛΗΣ ΕΠΙΛΟΓΗΣ", "OVER / UNDER", "ΔΙΑΛΕΞΕ ΤΟ ΣΩΣΤΟ",
-            "ΠΙΟ ΚΟΝΤΑ ΚΕΡΔΙΖΕΙ"};
+            "ΠΙΟ ΚΟΝΤΑ ΚΕΡΔΙΖΕΙ", "ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ"};
 
     private QuizaraIcons() { }
 
@@ -35,7 +35,7 @@ public final class QuizaraIcons {
         return "";
     }
 
-    private static boolean isIcon(char c) {
+    static boolean isIcon(char c) {
         return c >= FIRST && c < FIRST + IDS.length;
     }
 
@@ -204,6 +204,18 @@ public final class QuizaraIcons {
                 paint.setStyle(Paint.Style.FILL);
                 canvas.drawCircle(12f, 12f, 1.7f, paint);
                 break;
+            case 11: { // ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ: lightning bolt
+                Path bolt = new Path();
+                bolt.moveTo(14f, 2f);
+                bolt.lineTo(5f, 14f);
+                bolt.lineTo(11.5f, 14f);
+                bolt.lineTo(10f, 22f);
+                bolt.lineTo(19f, 10f);
+                bolt.lineTo(12.5f, 10f);
+                bolt.close();
+                canvas.drawPath(bolt, paint);
+                break;
+            }
             default:
                 break;
         }
