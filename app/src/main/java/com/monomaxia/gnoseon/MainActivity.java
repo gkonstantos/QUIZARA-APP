@@ -47,6 +47,13 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.play.core.appupdate.AppUpdateInfo;
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.UpdateAvailability;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -274,6 +281,68 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             showFatal(t);
         }
+        checkForAppUpdate();
+    }
+
+    // ---------- GOOGLE PLAY IN-APP UPDATE ----------
+
+    private static final int APP_UPDATE_REQUEST = 4711;
+    private AppUpdateManager appUpdateManager;
+    private boolean appUpdatePromptShown = false;
+
+    /**
+     * Asks Google Play once per app start whether a newer version exists and, if the Home screen is
+     * still showing, offers it. Never interrupts a game. Copies not installed from Play (debug,
+     * sideloaded APK) get an error from Play, which is ignored.
+     */
+    private void checkForAppUpdate() {
+        try {
+            appUpdateManager = AppUpdateManagerFactory.create(this);
+            appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (appUpdatePromptShown || isFinishing() || isDestroyed()) return;
+                if (info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) return;
+                if (!info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) return;
+                if (!isHomeShowing()) return;
+                appUpdatePromptShown = true;
+                new AlertDialog.Builder(this)
+                        .setTitle("Νέα έκδοση")
+                        .setMessage("Υπάρχει νέα έκδοση του Quizara. Θέλεις να την εγκαταστήσεις τώρα;")
+                        .setNegativeButton("ΑΡΓΟΤΕΡΑ", null)
+                        .setPositiveButton("ΕΝΗΜΕΡΩΣΗ", (d, w) -> startAppUpdate(info))
+                        .show();
+            });
+        } catch (Throwable ignored) {
+            appUpdateManager = null;
+        }
+    }
+
+    private void startAppUpdate(AppUpdateInfo info) {
+        try {
+            appUpdateManager.startUpdateFlowForResult(info, this,
+                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(), APP_UPDATE_REQUEST);
+        } catch (Throwable ignored) {
+            // Play could not open its update screen; the Play Store still offers the update.
+        }
+    }
+
+    /** An update the player started but left (e.g. switched apps) is resumed when Quizara returns. */
+    private void resumeStalledAppUpdate() {
+        if (appUpdateManager == null) return;
+        try {
+            appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                    startAppUpdate(info);
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean isHomeShowing() {
+        ArrayList<View> found = new ArrayList<>();
+        getWindow().getDecorView().findViewsWithText(found, HOME_SUGGEST_DESC, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        for (View v : found) if (v.isShown()) return true;
+        return false;
     }
 
     // Only Android 12 and older call this; 13+ uses the OnBackInvokedDispatcher callback registered
@@ -316,6 +385,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumeQuestionTimerIfVisible();
+        resumeStalledAppUpdate();
     }
 
     private void loadPreferences() {

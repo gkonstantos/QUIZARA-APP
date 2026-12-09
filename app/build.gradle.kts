@@ -14,8 +14,8 @@ android {
         applicationId = "com.monomaxia.gnoseon"
         minSdk = 24
         targetSdk = 36
-        versionCode = 63
-        versionName = "0.13.12"
+        versionCode = 64
+        versionName = "0.13.13"
     }
 
     // Reuse the original Preview signing certificate so a new installation
@@ -61,4 +61,9 @@ android {
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }
+}
+
+dependencies {
+    // Google Play in-app updates: offers a newer Play version on the Home screen.
+    implementation("com.google.android.play:app-update:2.1.0")
 }

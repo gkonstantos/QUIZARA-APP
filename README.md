@@ -231,6 +231,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.13** (version code 64): Google Play in-app updates. When a newer version is on Play, the
+Home screen offers it once per app start («Νέα έκδοση» → ΕΝΗΜΕΡΩΣΗ / ΑΡΓΟΤΕΡΑ); never during a
+game. Copies not installed from Play skip the check. Works from the first update after this one.
+
 **0.13.12** (version code 63): 4 Τυριά: a correct Σαμποτάζ (and a correct Τελευταία Ευκαιρία) now
 lets the sabotaging team play again; a wrong one still passes the turn. Normal questions still
 alternate after every answer.
