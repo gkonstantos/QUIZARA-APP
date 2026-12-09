@@ -21,7 +21,7 @@ public final class QuizaraIcons {
     // Same order as LABELS: index i is drawn by case i in draw().
     private static final String[] IDS = {"top5", "find3", "person_id", "country_id", "rank", "connection",
             "tf", "multiple", "over_under", "ab", "closest", "fast"};
-    private static final String[] LABELS = {"TOP 5", "ΒΡΕΣ 3", "PERSON ID", "COUNTRY ID", "ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ",
+    private static final String[] LABELS = {"TOP 5", "ΒΡΕΣ 3", "ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ", "ΒΡΕΣ ΤΗ ΧΩΡΑ", "ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ",
             "ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ", "ΣΩΣΤΟ / ΛΑΘΟΣ", "ΠΟΛΛΑΠΛΗΣ ΕΠΙΛΟΓΗΣ", "OVER / UNDER", "ΔΙΑΛΕΞΕ ΤΟ ΣΩΣΤΟ",
             "ΠΙΟ ΚΟΝΤΑ ΚΕΡΔΙΖΕΙ", "ΤΑΧΥΤΕΡΟ ΜΥΑΛΟ"};
 

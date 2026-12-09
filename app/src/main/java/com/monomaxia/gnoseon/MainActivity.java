@@ -1204,7 +1204,7 @@ public class MainActivity extends Activity {
         root.addView(sectionTitle(titles[page]), fullMargins(0, 4, 0, 12));
         if (page == 0) {
             root.addView(instructionSection("Σπέσιαλ", "Έξι βασικές κατηγορίες με ερωτήσεις ×1, ×2, ×3. Οι ομάδες παίζουν εναλλάξ. Κάθε ομάδα έχει έναν Διπλασιασμό.", modeAccent(GameMode.DUEL)));
-            root.addView(instructionSection("Special", "TOP 5 · ΒΡΕΣ 3 · PERSON ID · COUNTRY ID · ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ · ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ. Κάθε επιλεγμένο Special έχει δύο χρήσεις.", PURPLE));
+            root.addView(instructionSection("Special", "TOP 5 · ΒΡΕΣ 3 · ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ · ΒΡΕΣ ΤΗ ΧΩΡΑ · ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ · ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ. Κάθε επιλεγμένο Special έχει δύο χρήσεις.", PURPLE));
             root.addView(instructionSection("Λήξη", "Το Μαθηματικό Τέλος ισχύει πάντα. Στην ισοπαλία παίζεται Ξαφνικός Θάνατος. Αγγίζεις την κάρτα ερώτησης για να δεις την απάντηση.", BORDER));
         } else if (page == 1) {
             root.addView(instructionSection("Κλασικό", "Δύο σωστές απαντήσεις σε καθεμία από τις έξι κατηγορίες, σύνολο 12. Σε κάθε γύρο εμφανίζονται δύο διαθέσιμες κατηγορίες.", modeAccent(GameMode.CLASSIC)));
@@ -2296,8 +2296,8 @@ public class MainActivity extends Activity {
     private String specialTypeLabel(String type) {
         if ("top5".equals(type)) return "TOP 5";
         if ("find3".equals(type)) return "ΒΡΕΣ 3";
-        if ("person_id".equals(type)) return "PERSON ID";
-        if ("country_id".equals(type)) return "COUNTRY ID";
+        if ("person_id".equals(type)) return "ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ";
+        if ("country_id".equals(type)) return "ΒΡΕΣ ΤΗ ΧΩΡΑ";
         if ("rank".equals(type)) return "ΒΑΛ’ ΤΑ ΣΕ ΣΕΙΡΑ";
         if ("connection".equals(type)) return "ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ";
         return "SPECIAL";

@@ -17,8 +17,8 @@ the questions aloud. It works fully offline: no account, no ads, no permissions.
   |---|---|---|
   | 🏆 TOP 5 | Name the 5 answers in a list (1 mistake allowed, the 2nd loses) | 5/5 = 3, stopped at 4/5 = 2 |
   | ◎ ΒΡΕΣ 3 | Name any 3 of the accepted answers | 2 |
-  | 👤 PERSON ID | Guess the person from up to 3 clues | 3 / 2 / 1 by clue |
-  | 🌐 COUNTRY ID | Guess the country from up to 3 clues | 3 / 2 / 1 by clue |
+  | 👤 ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ (Person ID) | Guess the person from up to 3 clues | 3 / 2 / 1 by clue |
+  | 🌐 ΒΡΕΣ ΤΗ ΧΩΡΑ (Country ID) | Guess the country from up to 3 clues | 3 / 2 / 1 by clue |
   | ↕ ΒΑΛ' ΤΑ ΣΕ ΣΕΙΡΑ | Drag the items into the right order | 2 |
   | ⌁ ΒΡΕΣ ΤΗ ΣΥΝΔΕΣΗ | Say what connects a list of items | 2 |
 
@@ -230,6 +230,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 ```
 
 ## Version
+
+**0.13.16** (version code 67): the Specials PERSON ID and COUNTRY ID are now shown as
+«ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ» and «ΒΡΕΣ ΤΗ ΧΩΡΑ». The suggestion form keeps "Person ID" / "Country ID",
+which must match the Google Form's choices.
 
 **0.13.15** (version code 66): Sudden Death Πολλαπλής and Διάλεξε options are shuffled (once per app
 start), since the workbook usually lists the correct answer first. Σωστό/Λάθος and Πάνω/Κάτω keep
