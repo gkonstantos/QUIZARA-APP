@@ -231,6 +231,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.18** (version code 69): Specials refreshed from `QUIZARA_Special_Eniaio_Updated4.xlsx`: same
+3,018 questions; 370 Βάλ' τα σε σειρά prompts reworded (no more «αύξουσα ή χρονολογική σειρά, εκτός
+αν ορίζεται αλλιώς») and the clues of one Βρες το πρόσωπο card (person_id_447) rewritten.
+
 **0.13.17** (version code 68): Specials replaced by the updated workbook
 (`QUIZARA_Special_Eniaio_Updated3.xlsx`): 3,018 questions (Top 5 479, Βρες 3 494, Βάλ' τα σε σειρά 499,
 Βρες τη σύνδεση 597, Βρες το πρόσωπο 497, Βρες τη χώρα 452). The 11 Βρες τη σύνδεση rows marked
