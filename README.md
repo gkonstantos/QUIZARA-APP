@@ -49,7 +49,7 @@ the questions aloud. It works fully offline: no account, no ads, no permissions.
 |---|---|
 | Classic / 4 Τυριά | 5,693 |
 | Σπέσιαλ board | 5,693 |
-| Σπέσιαλ Specials | 2,629 |
+| Σπέσιαλ Specials | 3,018 |
 | Sudden Death | 1,108 |
 
 ### Also
@@ -230,6 +230,12 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 ```
 
 ## Version
+
+**0.13.17** (version code 68): Specials replaced by the updated workbook
+(`QUIZARA_Special_Eniaio_Updated3.xlsx`): 3,018 questions (Top 5 479, Βρες 3 494, Βάλ' τα σε σειρά 499,
+Βρες τη σύνδεση 597, Βρες το πρόσωπο 497, Βρες τη χώρα 452). The 11 Βρες τη σύνδεση rows marked
+«Έλεγχος απάντησης» are left out. Βάλ' τα σε σειρά shows the workbook's «Τεκμηρίωση / τιμές» as its
+explanation; the other kinds have none. Classic and Sudden Death are unchanged.
 
 **0.13.16** (version code 67): the Specials PERSON ID and COUNTRY ID are now shown as
 «ΒΡΕΣ ΤΟ ΠΡΟΣΩΠΟ» and «ΒΡΕΣ ΤΗ ΧΩΡΑ». The suggestion form keeps "Person ID" / "Country ID",
