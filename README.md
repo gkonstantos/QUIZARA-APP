@@ -231,6 +231,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.15** (version code 66): Sudden Death Πολλαπλής and Διάλεξε options are shuffled (once per app
+start), since the workbook usually lists the correct answer first. Σωστό/Λάθος and Πάνω/Κάτω keep
+their fixed order.
+
 **0.13.14** (version code 65): Sudden Death replaced by the updated workbook
 (`QUIZARA_Xafnikos_Thanatos_διορθωμένο.xlsx`): 1,108 questions (Σωστό/Λάθος 252, Πολλαπλής 211,
 Πάνω/Κάτω 198, Διάλεξε 217, Πιο κοντά 230); 1,005 unchanged, 12 edited, 91 new, 6 removed.

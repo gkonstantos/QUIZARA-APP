@@ -572,17 +572,30 @@ public class MainActivity extends Activity {
             while ((line = reader.readLine()) != null) sb.append(line);
         }
         JSONArray arr = new JSONArray(sb.toString());
+        Random shuffleRandom = new Random();
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.getJSONObject(i);
             JSONArray optionsJson = o.optJSONArray("options");
             String[] options = new String[optionsJson == null ? 0 : optionsJson.length()];
             if (optionsJson != null) for (int j = 0; j < optionsJson.length(); j++) options[j] = optionsJson.getString(j);
+            String type = o.getString("type");
+            int correctIndex = o.optInt("correctIndex", -1);
+            // The workbook lists the correct answer first most of the time, so Πολλαπλής and
+            // Διάλεξε options are shuffled once per app start (the correct index moves with them).
+            // Σωστό/Λάθος and Πάνω/Κάτω keep their fixed order.
+            if (("multiple".equals(type) || "ab".equals(type)) && correctIndex >= 0 && correctIndex < options.length) {
+                String correct = options[correctIndex];
+                List<String> shuffled = new ArrayList<>(java.util.Arrays.asList(options));
+                Collections.shuffle(shuffled, shuffleRandom);
+                options = shuffled.toArray(new String[0]);
+                correctIndex = shuffled.indexOf(correct);
+            }
             suddenQuestions.add(new SuddenQuestion(
                     o.getString("id"),
-                    o.getString("type"),
+                    type,
                     o.getString("prompt"),
                     options,
-                    o.optInt("correctIndex", -1),
+                    correctIndex,
                     o.optDouble("numericAnswer", Double.NaN),
                     o.optString("unit", ""),
                     o.optString("explanation", "")
