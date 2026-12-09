@@ -31,7 +31,8 @@ public final class CheeseGame {
                 if(!correct){winner=lastLeader;phase="winner";return;}
                 lastLeader=-1;phase="board";
             }
-            turn=1-turn;
+            // A correct sabotage keeps the turn; a wrong one passes it.
+            if(!correct)turn=1-turn;
         } else {
             int answeringTeam=turn;
             if(correct)progress[answeringTeam][category]++;

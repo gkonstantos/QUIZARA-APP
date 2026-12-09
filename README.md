@@ -29,8 +29,9 @@ the questions aloud. It works fully offline: no account, no ads, no permissions.
 
 - **🧀 4 Τυριά (Four Cheeses)**: teams alternate after every question; two correct answers in a
   category win that category's cheese, and the first team to four cheeses wins. Each team has one
-  **Σαμποτάζ**, which knocks a step off an opponent's progress, and the trailing team gets a
-  **Τελευταία Ευκαιρία** (last chance) to sabotage before a win. At 3–3 it goes to Sudden Death.
+  **Σαμποτάζ**, which knocks a step off an opponent's progress; a correct sabotage also lets the
+  team play again (a wrong one passes the turn). The trailing team gets a **Τελευταία Ευκαιρία**
+  (last chance) to sabotage before a win, with the same rule. At 3–3 it goes to Sudden Death.
 
 - **🔪 Sudden Death**: breaks ties with a roulette of quick challenges: true/false, multiple choice,
   over/under, A/B, closest number, or **⚡ Ταχύτερο μυαλό**. In Ταχύτερο μυαλό the phone lies flat
@@ -229,6 +230,10 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 ```
 
 ## Version
+
+**0.13.12** (version code 63): 4 Τυριά: a correct Σαμποτάζ (and a correct Τελευταία Ευκαιρία) now
+lets the sabotaging team play again; a wrong one still passes the turn. Normal questions still
+alternate after every answer.
 
 **0.13.11** (version code 62): the thinker's hand on the dark home poster no longer has doubled
 fingers; the same fix is applied to the app icon and the Play Store icon.

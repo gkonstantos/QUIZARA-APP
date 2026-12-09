@@ -622,7 +622,7 @@ public class MainActivity extends Activity {
         sabotage.setEnabled(cheese.sabotage[cheese.turn]);
         sabotage.setAlpha(sabotage.isEnabled()?1f:0.4f);
         sabotage.setOnClickListener(v->{cheeseAttackSelected=!cheeseAttackSelected;showCheeseBoard();});
-        root.addView(withInfoControl(sabotage,54,"Σαμποτάζ","Μία χρήση ανά ομάδα. Με σωστή απάντηση αφαιρείς μία κατηγορία από την πρόοδο της αντίπαλης ομάδας.",modeAccent(GameMode.CHEESE)),fullMargins(4,10,4,5));
+        root.addView(withInfoControl(sabotage,54,"Σαμποτάζ","Μία χρήση ανά ομάδα. Με σωστή απάντηση αφαιρείς μία κατηγορία από την πρόοδο της αντίπαλης ομάδας και παίζεις ξανά.",modeAccent(GameMode.CHEESE)),fullMargins(4,10,4,5));
         saveGameState();setStaticScreen(root);
     }
 
@@ -842,7 +842,7 @@ public class MainActivity extends Activity {
         setScrollable(root);tensionShake(root);
         if (!lastChanceIntroShown) {
             lastChanceIntroShown = true;
-            TextView notice = text("ΤΕΛΕΥΤΑΙΑ ΕΥΚΑΙΡΙΑ!\n\nΗ αντίπαλη ομάδα έφτασε τα 4 τυριά. Έχεις μία τελευταία ευκαιρία να τη σταματήσεις!\n\nΔιάλεξε μία από τις κατηγορίες που κατέκτησε και απάντησε σωστά για να της αφαιρέσεις ένα τυρί. Αν απαντήσεις λάθος, η αντίπαλη ομάδα κερδίζει.\n\nΠΑΤΗΣΕ ΟΠΟΥΔΗΠΟΤΕ ΓΙΑ ΣΥΝΕΧΕΙΑ", 19, TEXT, true);
+            TextView notice = text("ΤΕΛΕΥΤΑΙΑ ΕΥΚΑΙΡΙΑ!\n\nΗ αντίπαλη ομάδα έφτασε τα 4 τυριά. Έχεις μία τελευταία ευκαιρία να τη σταματήσεις!\n\nΔιάλεξε μία από τις κατηγορίες που κατέκτησε και απάντησε σωστά για να της αφαιρέσεις ένα τυρί και να παίξεις ξανά. Αν απαντήσεις λάθος, η αντίπαλη ομάδα κερδίζει.\n\nΠΑΤΗΣΕ ΟΠΟΥΔΗΠΟΤΕ ΓΙΑ ΣΥΝΕΧΕΙΑ", 19, TEXT, true);
             notice.setGravity(Gravity.CENTER);
             notice.setPadding(dp(22),dp(28),dp(22),dp(28));
             notice.setBackground(round(CARD,modeAccent(GameMode.CHEESE),2,radius()));
@@ -1129,7 +1129,7 @@ public class MainActivity extends Activity {
             root.addView(instructionSection("Ενέργειες", "Ανακάτεμα, αλλαγή ερώτησης και Κλοπή, μία φορά ανά ομάδα. Επιλέγεις δυσκολίες πριν από την παρτίδα.", BORDER));
         } else {
             root.addView(instructionSection("4 Τυριά", "Με δύο σωστές απαντήσεις η ομάδα κατακτά την κατηγορία. Όποια ομάδα αποκτήσει τέσσερις κατηγορίες κερδίζει.", modeAccent(GameMode.CHEESE)));
-            root.addView(instructionSection("Σαμποτάζ", "Κάθε ομάδα έχει μία χρήση. Μια σωστή απάντηση μειώνει κατά ένα την πρόοδο του αντιπάλου.", BORDER));
+            root.addView(instructionSection("Σαμποτάζ", "Κάθε ομάδα έχει μία χρήση. Μια σωστή απάντηση μειώνει κατά ένα την πρόοδο του αντιπάλου και η ομάδα παίζει ξανά.", BORDER));
             root.addView(instructionSection("Τελευταία Ευκαιρία", "Πριν από τη νίκη στα τέσσερα τυριά μπορεί να δοθεί τελευταία ευκαιρία Σαμποτάζ. Στο 3–3 ακολουθεί Ξαφνικός Θάνατος.", BORDER));
         }
         setStaticScreen(root);
