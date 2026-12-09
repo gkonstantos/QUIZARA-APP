@@ -2500,7 +2500,7 @@ public class MainActivity extends Activity {
     private void renderIdSpecial(LinearLayout root, SpecialQuestion q) {
         if (!activeSpecialInteractionStarted) {
             // Doubling is chosen on the board before the question opens, so no hint about it here.
-            Button start = primaryButton("ΑΝΟΙΞΕ ΠΡΩΤΟ CLUE", specialTypeColor(q.type));
+            Button start = primaryButton("ΑΝΟΙΞΕ ΠΡΩΤΟ ΣΤΟΙΧΕΙΟ", specialTypeColor(q.type));
             start.setOnClickListener(v -> {
                 activeSpecialInteractionStarted = true;
                 activeSpecialHintIndex = 0;
@@ -2513,7 +2513,7 @@ public class MainActivity extends Activity {
 
         LinearLayout hints = cardColumn();
         for (int i = 0; i <= activeSpecialHintIndex && i < q.hints.length; i++) {
-            TextView h = text("CLUE " + (i + 1) + "\n" + q.hints[i], 15, TEXT, i == activeSpecialHintIndex);
+            TextView h = text("ΣΤΟΙΧΕΙΟ " + (i + 1) + "\n" + q.hints[i], 15, TEXT, i == activeSpecialHintIndex);
             h.setLineSpacing(dp(3), 1f);
             hints.addView(h, fullMargins(0, i == 0 ? 0 : 7, 0, 0));
         }
@@ -2525,7 +2525,7 @@ public class MainActivity extends Activity {
         found.setOnClickListener(v -> resolveSpecialQuestion(q, basePoints, true));
         root.addView(found, fullMargins(4, 0, 4, 7));
         if (activeSpecialHintIndex < q.hints.length - 1) {
-            Button next = button("ΕΠΟΜΕΝΟ CLUE", specialTypeSoft(q.type), specialTypeColor(q.type));
+            Button next = button("ΕΠΟΜΕΝΟ ΣΤΟΙΧΕΙΟ", specialTypeSoft(q.type), specialTypeColor(q.type));
             next.setOnClickListener(v -> {
                 activeSpecialHintIndex++;
                 saveGameState();
@@ -5142,8 +5142,8 @@ public class MainActivity extends Activity {
     private String specialInfo(String type) {
         if ("top5".equals(type)) return "Ο εκφωνητής αποκαλύπτει τη λίστα των 5 σωστών απαντήσεων. Επιτρέπεται 1 λάθος· με το 2ο λάθος η ομάδα χάνει. 5/5 δίνει 3 πόντους, 4/5 και σταμάτησε δίνει 2 πόντους, αποτυχία 0.";
         if ("find3".equals(type)) return "Η ομάδα πρέπει να βρει οποιεσδήποτε 3 αποδεκτές απαντήσεις. Επιτυχία: 2 πόντοι.";
-        if ("person_id".equals(type)) return "Αναγνώρισε το πρόσωπο από τα clues. Με το 1ο clue αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
-        if ("country_id".equals(type)) return "Αναγνώρισε τη χώρα από τα clues. Με το 1ο clue αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
+        if ("person_id".equals(type)) return "Αναγνώρισε το πρόσωπο από τα στοιχεία. Με το 1ο στοιχείο αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
+        if ("country_id".equals(type)) return "Αναγνώρισε τη χώρα από τα στοιχεία. Με το 1ο στοιχείο αξίζει 3 πόντους, με το 2ο 2 πόντους και με το 3ο 1 πόντο.";
         if ("rank".equals(type)) return "Ο εκφωνητής κάνει drag & drop τα στοιχεία μέχρι να μπουν στη σωστή σειρά. Πλήρως σωστή σειρά: 2 πόντοι.";
         return "Special γύρος.";
     }
