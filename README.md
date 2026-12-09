@@ -50,7 +50,7 @@ the questions aloud. It works fully offline: no account, no ads, no permissions.
 | Classic / 4 Τυριά | 5,693 |
 | Σπέσιαλ board | 5,693 |
 | Σπέσιαλ Specials | 2,629 |
-| Sudden Death | 1,023 |
+| Sudden Death | 1,108 |
 
 ### Also
 - **Διπλασιασμός (×2)**: in Σπέσιαλ each team can double the value of one question per game.
@@ -230,6 +230,11 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 ```
 
 ## Version
+
+**0.13.14** (version code 65): Sudden Death replaced by the updated workbook
+(`QUIZARA_Xafnikos_Thanatos_διορθωμένο.xlsx`): 1,108 questions (Σωστό/Λάθος 252, Πολλαπλής 211,
+Πάνω/Κάτω 198, Διάλεξε 217, Πιο κοντά 230); 1,005 unchanged, 12 edited, 91 new, 6 removed.
+Classic, Specials and Ταχύτερο μυαλό are unchanged.
 
 **0.13.13** (version code 64): Google Play in-app updates. When a newer version is on Play, the
 Home screen offers it once per app start («Νέα έκδοση» → ΕΝΗΜΕΡΩΣΗ / ΑΡΓΟΤΕΡΑ); never during a
