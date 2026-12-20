@@ -231,6 +231,11 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.21** (version code 72): the TOP 5 and ΒΡΕΣ 3 answers (presenter's key and the TOP 5 result
+screen) are listed with bullets instead of 1–5, because the workbook order is not a ranking; a single
+answer (Βρες το πρόσωπο / Βρες τη χώρα) is shown without a number. New Play Store screenshots and
+listing text in `play-store/`. (0.13.20 was the automatic suggestions import.)
+
 **0.13.19** (version code 70): in Βρες το πρόσωπο / Βρες τη χώρα the button that opens the next clue
 now reads «ΕΠΟΜΕΝΟ ΣΤΟΙΧΕΙΟ» instead of «ΕΠΟΜΕΝΟ CLUE»; likewise «ΑΝΟΙΞΕ ΠΡΩΤΟ ΣΤΟΙΧΕΙΟ»,
 «ΣΤΟΙΧΕΙΟ 1–3» above the clues and «στοιχεία» in the instructions.

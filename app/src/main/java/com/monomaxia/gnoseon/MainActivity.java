@@ -2549,7 +2549,9 @@ public class MainActivity extends Activity {
         if (activeSpecialAnswersVisible) {
             StringBuilder value = new StringBuilder();
             if (q.answers.length > 0) {
-                for (int i = 0; i < q.answers.length; i++) value.append(i + 1).append(". ").append(q.answers[i]).append(i + 1 < q.answers.length ? "\n" : "");
+                // Bullets, not numbers: TOP 5 / ΒΡΕΣ 3 answers are not listed in ranking order.
+                if (q.answers.length == 1) value.append(q.answers[0]);
+                else value.append(bulletLines(q.answers));
             } else if (q.explanation != null) value.append(q.explanation);
             TextView key = text(value.toString(), 13, TEXT, true);
             key.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -2730,10 +2732,19 @@ public class MainActivity extends Activity {
 
     private String specialAnswerSummary(SpecialQuestion q) {
         if ("rank".equals(q.type)) return numberedLines(q.correctOrder);
-        if ("top5".equals(q.type)) return numberedLines(q.answers);
+        if ("top5".equals(q.type)) return bulletLines(q.answers);
         // ΒΡΕΣ 3 lists can be long, so they wrap as one line instead of one item per row.
         if ("find3".equals(q.type)) return TextUtils.join(" · ", q.answers);
         return q.answers.length == 0 ? "—" : TextUtils.join(" / ", q.answers);
+    }
+
+    private String bulletLines(String[] items) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < items.length; i++) {
+            if (i > 0) sb.append('\n');
+            sb.append("•  ").append(items[i]);
+        }
+        return sb.toString();
     }
 
     private String numberedLines(String[] items) {
