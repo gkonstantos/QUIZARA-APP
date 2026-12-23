@@ -4174,7 +4174,7 @@ public class MainActivity extends Activity {
             float delta = (desiredMod - currentMod + 360f) % 360f;
             float target = rotation + 360f * 7f + delta;
             ValueAnimator animator = ValueAnimator.ofFloat(rotation, target);
-            animator.setDuration(7000L);
+            animator.setDuration(4500L);
             animator.setInterpolator(new DecelerateInterpolator());
             animator.addUpdateListener(a -> {
                 rotation = (float) a.getAnimatedValue();

@@ -23,7 +23,7 @@ when it is rebuilt without --suggestions.
 
 Rows the reviewers took out are skipped (the specials workbook's "ΑΔΙΚΑ_ΔΥΣΚΟΛΕΣ_ΕΛΕΓΧΟΣ" list and
 TOP 5 rows "moved out of the pool"). Repeated questions are dropped: same text and answer, or nearly
-the same text with the same answer. Questions that only share a template ("capital of X?") are kept.
+the same text with the same answer (classic workbook rows: only the exact repeats). Questions that only share a template ("capital of X?") are kept.
 The script stops if a mode would be left without the questions the app needs to start.
 Requires: pip install openpyxl
 """
@@ -132,14 +132,15 @@ class Dedupe:
         self.dropped = []
         self.exact = {}
 
-    def add(self, question, answer_key, description):
+    def add(self, question, answer_key, description, near=True):
+        """near=False drops only exact repeats (for a reviewed workbook, where close wording is deliberate)."""
         q = norm(question)
         if (q, answer_key) in self.exact:
             self.dropped.append((description, self.exact[(q, answer_key)]))
             return False
         toks = {w for w in q.split() if len(w) >= 4}
-        cands = collections.Counter(i for w in toks for i in self.words[w])
-        for i, _ in cands.most_common(40):
+        cands = collections.Counter(i for w in toks for i in self.words[w]) if near else {}
+        for i, _ in cands.most_common(40) if near else ():
             q2, a2, d2, raw2 = self.seen[i]
             if a2 == answer_key and similar(q2, q) >= SAME_TEXT and not different_subject(raw2, question):
                 self.dropped.append((description, d2))
@@ -254,7 +255,9 @@ def build_classic(path, suggestions=None):
             if not q or not a:
                 warnings.append(where + ': empty question or answer, skipped')
                 continue
-            if not dd.add(q, norm(a), where + ': ' + q[:60]):
+            # The classic workbook is reviewed: similar questions with the same answer (special vs
+            # general relativity, both Einstein) are kept; only exact repeats are dropped.
+            if not dd.add(q, norm(a), where + ': ' + q[:60], near=False):
                 continue
             src = text(r.get('ID') or r.get('Κλειδί'))
             base = src if re.match(r'^[A-Za-z]+_', src) else ('%s_%s' % (cat, src) if src else '%s_row%d' % (cat, r['_row']))

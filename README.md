@@ -231,6 +231,14 @@ tools/bump_version.py                      raises versionCode/versionName (used 
 
 ## Version
 
+**0.13.22** (version code 73): all three question banks replaced by the final workbooks
+(`001.ClassicQuestionsForUpload`, `002.SpecialQuestionsForUpload`, `003.SuddenDeathQuestionsForUpload`, with small
+typo fixes): 5,300 classic questions (Κλασικό, Σπέσιαλ board, 4 Τυριά), 3,020 Specials (the 11 Βρες τη σύνδεση
+cards marked «Έλεγχος απάντησης» left out) and 1,446 Sudden Death questions. Over/Under questions read
+«… Πάνω ή κάτω από 85;». The Sudden Death roulette spins for 4.5 seconds instead of 7. The classic import
+(`tools/import_question_workbooks.py`) now drops only exact repeats from the reviewed workbook, so similar
+questions with the same answer (special vs general relativity) are kept.
+
 **0.13.21** (version code 72): the TOP 5 and ΒΡΕΣ 3 answers (presenter's key and the TOP 5 result
 screen) are listed with bullets instead of 1–5, because the workbook order is not a ranking; a single
 answer (Βρες το πρόσωπο / Βρες τη χώρα) is shown without a number. New Play Store screenshots and
